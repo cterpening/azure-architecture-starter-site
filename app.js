@@ -8,11 +8,28 @@ const starters=new Set([
 'https://learn.microsoft.com/en-us/azure/architecture/web-apps/app-service/architectures/basic-web-app'
 ]);
 const mapped=new Map((window.STARTER_COVERAGE||[]).filter(row=>row?.status==='mapped'&&Array.isArray(row.formats)&&row.formats.length>0&&row.formats.every(x=>x==='Terraform'||x==='Bicep')).map(row=>[row.source,row]));
-const hub=mapped.get('https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke');
-if(hub){
-  const label=document.getElementById('hub-spoke-status');
-  label.textContent=`Mapped to project code: ${[...hub.formats].sort((a,b)=>b.localeCompare(a)).join(' + ')}. Project code is not published.`;
-  label.hidden=false;
+const starterReadme = /^https:\/\/github\.com\/cterpening\/AzureArchitecture\/blob\/main\/(?:[a-z0-9_-]+\/)+README\.md$/;
+
+function starterLinks(mapping) {
+  if (!Array.isArray(mapping?.starters)) return [];
+  const entries = mapping.starters.filter(entry =>
+    typeof entry?.name === 'string' && entry.name.trim() && starterReadme.test(entry.url)
+  );
+  return entries.map(({ name, url }) => {
+    const link = document.createElement('a');
+    link.className = 'starter-link';
+    link.href = url;
+    link.textContent = entries.length === 1 ? 'View starter on GitHub' : `View ${name} on GitHub`;
+    return link;
+  });
+}
+
+for (const source of document.querySelectorAll('.card [data-architecture-source]')) {
+  const match = mapped.get(source.href);
+  if (match) {
+    source.after(...starterLinks(match));
+    source.closest('.card').querySelector('.tag').textContent = `Mapped · ${[...match.formats].sort((a,b)=>b.localeCompare(a)).join(' + ')}`;
+  }
 }
 const categories=[...new Set(DATA.flatMap(row=>row.categories))].sort((a,b)=>a.localeCompare(b));
 for (const cat of categories){ const option=document.createElement('option'); option.value=cat; option.textContent=cat; elements.category.append(option); }
@@ -26,7 +43,8 @@ function render(){
     const item=document.createElement('article');item.className='result';
     const wrap=document.createElement('div'),heading=document.createElement('h3'),link=document.createElement('a');link.href=row.url;link.textContent=row.title;heading.append(link);
     const meta=document.createElement('p');meta.textContent=[row.type,...row.categories].join(' · ');wrap.append(heading,meta);
-    const tag=document.createElement('span');const linked=starters.has(row.url);const match=mapped.get(row.url);tag.className=match||linked?'tag covered':'tag';tag.textContent=match?'Mapped · code not public':linked?'Microsoft example linked':'No project mapping shown';
+    const tag=document.createElement('span');const linked=starters.has(row.url);const match=mapped.get(row.url);tag.className=match||linked?'tag covered':'tag';tag.textContent=match?'Mapped to project code':linked?'Microsoft example linked':'No project mapping shown';
+    wrap.append(...starterLinks(match));
     item.append(wrap,tag);elements['result-list'].append(item);
   }
   elements['result-count'].textContent=filtered.length ? `Showing ${page*shownSize+1}–${page*shownSize+seen.length} of ${filtered.length} entries` : 'No matching entries. Try a different search or clear the filters.';
