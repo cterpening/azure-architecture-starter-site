@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#101d32">
 <title>Azure Architecture IaC Starters</title>
 <link rel="stylesheet" href="style.css">
-<script defer src="catalog.js"></script><script defer src="coverage.js"></script><script defer src="app.js"></script>
+<script defer src="catalog.js"></script><script defer src="coverage.js"></script><script defer src="worklist.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
@@ -24,14 +24,22 @@
 <article class="card"><span class="tag covered">Microsoft example</span><h3>Basic App Service</h3><p>Start with a single web app and its hosting plan. Add production controls separately after you review the reference.</p><a data-architecture-source href="https://learn.microsoft.com/en-us/azure/architecture/web-apps/app-service/architectures/basic-web-app">Reference architecture on Microsoft Learn</a><a href="https://learn.microsoft.com/en-us/azure/app-service/quickstart-arm-template">ARM template quickstart</a></article>
 </div>
 </section>
-<section class="roadmap" id="roadmap"><div class="wrap section"><div class="section-heading"><p class="kicker">Coverage roadmap</p><h2>Browse Azure architectures</h2><p>Explore the Microsoft Learn Browse index and additional Architecture Center articles with reviewed starter links. Choose “Mapped to project code” to find articles with code examples.</p></div>
-<div class="filters"><label>Search<input id="query" type="search" autocomplete="off" placeholder="Try AKS, Storage, or hub-spoke"></label><label>Category<select id="category"><option value="">All categories</option></select></label><label>Type<select id="type"><option value="">All types</option><option>Architecture</option><option>Solution idea</option><option>Guidance</option></select></label><label>Coverage<select id="coverage"><option value="">All coverage</option><option value="mapped">Mapped to project code</option><option value="unmapped">No project mapping shown</option></select></label><button type="button" id="clear" class="secondary">Clear filters</button></div>
+<section class="roadmap" id="roadmap"><div class="wrap section"><div class="section-heading"><p class="kicker">Coverage roadmap</p><h2>Browse Azure architectures</h2><p>Choose “Mapped to project code” for reviewed starter links, or “Open implementation work” for the next step on each open scenario.</p></div>
+<div class="filters"><label>Search<input id="query" type="search" autocomplete="off" placeholder="Try AKS, Storage, or hub-spoke"></label><label>Category<select id="category"><option value="">All categories</option></select></label><label>Type<select id="type"><option value="">All types</option><option>Architecture</option><option>Solution idea</option><option>Guidance</option></select></label><label>Coverage<select id="coverage">
+<option value="">All coverage</option>
+<option value="mapped">Mapped to project code</option>
+<option value="open">Open implementation work</option>
+<option value="related_only">Related code available</option>
+<option value="no_matching_starter_found">Starter needed</option>
+<option value="guidance">Guidance only</option>
+<option value="unmapped">All without a mapped starter</option>
+</select></label><button type="button" id="clear" class="secondary">Clear filters</button></div>
 <p id="result-count" class="result-count" aria-live="polite"></p>
 <div class="results" id="result-list"></div>
 <div class="paging" id="paging"><button id="prev" class="secondary" type="button">Previous</button><span id="page-number"></span><button id="next" class="secondary" type="button">Next</button></div>
 <noscript>JavaScript is off. You can <a href="https://learn.microsoft.com/en-us/azure/architecture/browse/">browse the full Microsoft index</a> directly.</noscript>
 </div></section>
-<section class="wrap section" id="checks"><div class="section-heading"><p class="kicker">What the labels mean</p><h2>Review before you deploy</h2></div><div class="note-grid"><div><h3>Microsoft example</h3><p>A link to publicly available tutorial code. Read its prerequisites, resource costs, and cleanup steps before running it.</p></div><div><h3>Mapped to project code</h3><p>Each linked README describes what the starter implements and lists any Azure Verified Modules variants under <code>AVM_Terraform/</code> or <code>AVM_Bicep/</code>. The coverage report records which parts of each architecture the project implements. <a href="https://github.com/cterpening/AzureArchitecture/blob/main/catalog/architecture-center-coverage.md">Read the coverage report</a>.</p></div><div><h3>Design guidance</h3><p>Some articles explain a design choice. A linked starter demonstrates how to apply it.</p></div></div></section>
+<section class="wrap section" id="checks"><div class="section-heading"><p class="kicker">What the labels mean</p><h2>Review before you deploy</h2><p>The Cloud Adoption Framework tag pilot lets you audit one resource group before enabling inheritance. <a href="https://github.com/cterpening/AzureArchitecture/blob/main/governance/azure-policy-initiatives/README.md#optional-caf-tag-inheritance">Configure optional CAF tag inheritance</a>.</p></div><div class="note-grid"><div><h3>Microsoft example</h3><p>A link to publicly available tutorial code. Read its prerequisites, resource costs, and cleanup steps before running it.</p></div><div><h3>Mapped to project code</h3><p>Each linked README describes what the starter implements and lists any Azure Verified Modules variants under <code>AVM_Terraform/</code> or <code>AVM_Bicep/</code>. The coverage report records which parts of each architecture the project implements. <a href="https://github.com/cterpening/AzureArchitecture/blob/main/catalog/architecture-center-coverage.md">Read the coverage report</a>.</p></div><div><h3>Design guidance</h3><p>Some articles explain a design choice. A linked starter demonstrates how to apply it.</p></div></div></section>
 </main>
 <footer class="footer"><div class="wrap"><p>Azure Architecture IaC Starters is an independent community project, not a Microsoft product.</p><a href="https://learn.microsoft.com/en-us/azure/architecture/">Microsoft Azure Architecture Center</a></div></footer>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a05322fb7e7b43b2b858e32a6d28f3cf"}'></script>
