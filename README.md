@@ -3,7 +3,7 @@ This companion website links Microsoft Learn architectures to reviewed Terraform
 
 The homepage’s **Browse all starters** button opens the [starter directory](starters.html). Each title links directly to its GitHub README, where visitors can choose Terraform, Bicep or available Azure Verified Modules variants. The directory includes historical titles that share a starter.
 
-The roadmap combines the December 7, 2026 en-US Microsoft Learn Browse snapshot with additional Architecture Center articles that have reviewed starter mappings. Browse entries retain their Microsoft categories.
+The roadmap combines the December 7, 2026 en-US Microsoft Learn Browse snapshot with additional Architecture Center articles that have reviewed starter mappings. Open scenarios show the next implementation step and links to related starter code where reviewers identified it. The coverage filters also identify guidance articles.
 
 This is a static site. Serve this directory with a local static file server or publish from the root on GitHub Pages. No network request is needed for filtering the bundled catalog. There are no visitor analytics or paid dependencies.
 
@@ -11,6 +11,7 @@ To refresh both the directory and the roadmap from a sibling AzureArchitecture c
 
 ```sh
 python scripts/build_directory.py ../AzureArchitecture/README.md
+python scripts/build_worklist.py ../AzureArchitecture/catalog/architecture-center-inventory.json
 pwsh -NoProfile -File ../AzureArchitecture/scripts/export-site-coverage.ps1 -OutputPath coverage.js
 ```
 

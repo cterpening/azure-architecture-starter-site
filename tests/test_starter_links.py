@@ -83,13 +83,71 @@ class StarterLinks(unittest.TestCase):
         self.assertEqual(found, expected)
 
     def test_single_starter_in_featured_card_and_filtered_results(self):
-        page = self.open_mapping(starters=[{"name": "Hub-spoke topology", "url": README}])
+        page = self.open_mapping(starters=[{"name": "Hub-spoke topology", "url": README}],
+                                 scope="Peering was tested locally.")
+        self.assertTrue(page.locator("#result-list").get_by_text("Peering was tested locally.").is_visible())
         for card in (page.locator("#hub-spoke-starter"), page.locator("#result-list .result")):
             self.assertEqual(card.locator("a", has_text="View starter on GitHub").get_attribute("href"), README)
             self.assertEqual(card.locator(f'a[href="{HUB}"]').count(), 1)
         self.assertEqual(page.locator(".card:not(#hub-spoke-starter) .starter-link").count(), 0)
         page.locator("#coverage").select_option("unmapped")
         self.assertEqual(page.locator("#result-list .starter-link").count(), 0)
+
+    def test_reviewed_worklist_filters_and_links(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(SITE + "?coverage=open#roadmap")
+        self.assertEqual(page.locator("#coverage").input_value(), "open")
+        worklist = {r["source"]: r for r in page.evaluate("window.ROADMAP_WORKLIST")}
+        mapped = {r["source"] for r in page.evaluate("window.STARTER_COVERAGE")}
+        browse = {r["url"].rstrip("/") for r in page.evaluate("window.ARCHITECTURES")}
+        self.assertTrue(worklist.keys() <= browse)
+        self.assertFalse(worklist.keys() & mapped)
+        for status in ("related_only", "no_matching_starter_found", "guidance"):
+            page.locator("#coverage").select_option(status)
+            expected = {url: row for url, row in worklist.items() if row["status"] == status}
+            found = set()
+            while True:
+                for card in page.locator("#result-list article").all():
+                    url = card.locator("h3 a").get_attribute("href").rstrip("/")
+                    self.assertNotIn(url, found)
+                    found.add(url)
+                    row = expected[url]
+                    self.assertEqual(card.locator(".starter-link").count(), 0)
+                    self.assertEqual(card.locator(".related-link").evaluate_all("(links) => links.map(a => a.href)"),
+                                     [r["url"] for r in row.get("related", [])])
+                    if status == "guidance":
+                        self.assertEqual(card.locator(".tag").inner_text(), "Guidance only")
+                        self.assertEqual(card.locator(".next-step").count(), 0)
+                    else:
+                        self.assertEqual(card.locator(".next-step").inner_text(), row["nextStep"])
+                if page.locator("#next").is_disabled():
+                    break
+                page.locator("#next").click()
+            self.assertEqual(found, set(expected))
+        page.locator("#coverage").select_option("open")
+        count = sum(row["status"] != "guidance" for row in worklist.values())
+        if count:
+            self.assertIn(f"of {count} entries", page.locator("#result-count").inner_text())
+
+    def test_missing_malformed_or_stale_worklist_keeps_reviewed_mapping(self):
+        for payload in ("", "window.ROADMAP_WORKLIST = {}", "window.ROADMAP_WORKLIST = " + json.dumps([
+            None, {"source": HUB, "status": "no_matching_starter_found", "nextStep": "Stale review"},
+            {"source": HUB + "-outside-browse", "status": "related_only", "nextStep": "Unlisted",
+             "related": [{"name": "invalid", "url": "https://example.com"}]},
+        ])):
+            with self.subTest(payload=payload):
+                page = self.browser.new_page()
+                try:
+                    page.route("**/worklist.js", lambda route: route.fulfill(content_type="text/javascript", body=payload))
+                    page.goto(SITE)
+                    page.locator("#query").fill("hub-spoke")
+                    page.locator("#coverage").select_option("mapped")
+                    self.assertTrue(page.locator(f'#result-list a[href="{HUB}"]').is_visible())
+                    page.locator("#coverage").select_option("open")
+                    self.assertEqual(page.locator("#result-list article").count(), 0)
+                finally:
+                    page.close()
 
     def test_multiple_matches_are_individually_named(self):
         other = f"{REPO}/networking/another-starter/README.md"
