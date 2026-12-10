@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Browse the Azure Architecture Terraform and Bicep starter directory by category.">
+  <meta name="theme-color" content="#101d32">
+  <title>Starter directory · Azure Architecture IaC Starters</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="directory.css">
+  <script defer src="directory.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="index.html">Azure Architecture <span>IaC Starters</span></a>
+    <nav aria-label="Main navigation"><a href="starters.html" aria-current="page">Starters</a><a href="index.html#roadmap">Roadmap</a><a href="index.html#checks">Validation</a></nav>
+  </div>
+</header>
+<main id="main">
+  <header class="directory-intro">
+    <div class="wrap">
+      <h1>Starter directory</h1>
+      <p>Browse $starter_count Terraform and Bicep starters across $category_count categories. Each starter title opens its README on GitHub.</p>
+      <div id="directory-controls" class="filters" hidden>
+        <label>Search the directory<input id="directory-search" type="search" placeholder="Try AKS or private endpoint"></label>
+        <button type="button" id="directory-clear" class="secondary">Clear search</button>
+      </div>
+      <p id="directory-count" role="status"></p>
+    </div>
+  </header>
+  <div class="wrap directory-body">
+    <nav aria-labelledby="categories" id="category-nav">
+      <h2 id="categories">Categories</h2>
+      <ul class="category-links">
+$navigation
+      </ul>
+    </nav>
+$sections
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><a href="#main">Back to top</a></div></footer>
+</body>
+</html>

@@ -1,13 +1,18 @@
 # Azure Architecture IaC Starters
 This companion website links Microsoft Learn architectures to reviewed Terraform and Bicep starter READMEs in [AzureArchitecture](https://github.com/cterpening/AzureArchitecture). The featured cards also include Microsoft walkthroughs.
 
-The “Browse all starters on GitHub” link opens the [full starter index](https://github.com/cterpening/AzureArchitecture#current-index), including starters outside the reviewed website mappings. Each starter README links to its `terraform/` and `bicep/` folders and any available Azure Verified Modules variants.
+The homepage’s **Browse all starters** button opens the [starter directory](starters.html). Each title links directly to its GitHub README, where visitors can choose Terraform, Bicep or available Azure Verified Modules variants. The directory includes historical titles that share a starter.
 
-The browse snapshot was obtained from Microsoft Learn’s en-US Azure Architecture Browser on December 7, 2026. The website uses factual titles, categories and links; it does not copy architecture diagrams or tutorial code. The full Microsoft architecture collection also has guidance outside that browse index.
+The roadmap combines the December 7, 2026 en-US Microsoft Learn Browse snapshot with additional Architecture Center articles that have reviewed starter mappings. Browse entries retain their Microsoft categories.
 
 This is a static site. Serve this directory with a local static file server or publish from the root on GitHub Pages. No network request is needed for filtering the bundled catalog. There are no visitor analytics or paid dependencies.
 
-The browser matches each architecture to its coverage record by exact Microsoft Learn URL. The generated `coverage.js` supplies starter names and README links, mapped formats and variant verification status. Refresh it with the [coverage exporter](https://github.com/cterpening/AzureArchitecture/blob/main/scripts/export-site-coverage.ps1).
+To refresh both the directory and the roadmap from a sibling AzureArchitecture checkout, run these commands from the site repository. They read the [public starter index](https://github.com/cterpening/AzureArchitecture#current-index) and the [reviewed article mappings](https://github.com/cterpening/AzureArchitecture/blob/main/catalog/site-coverage.md).
+
+```sh
+python scripts/build_directory.py ../AzureArchitecture/README.md
+pwsh -NoProfile -File ../AzureArchitecture/scripts/export-site-coverage.ps1 -OutputPath coverage.js
+```
 
 To run the browser regression tests locally, install Python and run:
 

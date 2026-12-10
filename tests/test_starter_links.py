@@ -44,6 +44,43 @@ class StarterLinks(unittest.TestCase):
         self.assertEqual(start.locator("code").all_text_contents(), ["terraform/", "bicep/"])
         for folder in ("AVM_Terraform/", "AVM_Bicep/"):
             self.assertTrue(page.locator("#checks").get_by_text(folder, exact=True).is_visible())
+        page.get_by_role("link", name="Browse all starters", exact=True).click()
+        links = page.locator(".starter-title:visible").evaluate_all("(links) => links.map(link => link.href)")
+        self.assertIn(README, links)
+        self.assertIn(f"{REPO}/web/wordpress-aks/README.md", links)
+        self.assertIn(f"{len(set(links))} Terraform and Bicep starters", page.locator("main header").inner_text())
+
+    def test_directory_search_and_clear(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(SITE)
+        page.get_by_role("navigation", name="Main navigation").get_by_text("Starters", exact=True).click()
+        search = page.get_by_label("Search the directory")
+        search.fill("WordPress Kubernetes")
+        self.assertEqual(page.locator(".starter-title:visible").get_attribute("href"), f"{REPO}/web/wordpress-aks/README.md")
+        search.fill("no-such-starter-in-the-index")
+        self.assertIn("No matching entries", page.locator("#directory-count").inner_text())
+        page.get_by_role("button", name="Clear search").click()
+        self.assertTrue(page.get_by_role("link", name="Responsible AI Dashboard Infrastructure").is_visible())
+
+    def test_all_published_mappings_appear_in_roadmap(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(SITE)
+        mappings = page.evaluate("window.STARTER_COVERAGE")
+        expected = {row["source"]: [starter["url"] for starter in row["starters"]] for row in mappings}
+        self.assertTrue(any(row["kind"] == "guidance" for row in mappings))
+        page.locator("#coverage").select_option("mapped")
+        found = {}
+        while True:
+            for card in page.locator("#result-list article").all():
+                source = card.locator("h3 a").get_attribute("href").rstrip("/")
+                self.assertNotIn(source, found)
+                found[source] = card.locator(".starter-link").evaluate_all("(links) => links.map(link => link.href)")
+            if page.locator("#next").is_disabled():
+                break
+            page.locator("#next").click()
+        self.assertEqual(found, expected)
 
     def test_single_starter_in_featured_card_and_filtered_results(self):
         page = self.open_mapping(starters=[{"name": "Hub-spoke topology", "url": README}])

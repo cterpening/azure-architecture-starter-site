@@ -1,0 +1,39 @@
+.directory-intro {
+  padding: clamp(1.65rem, 4vw, 3.1rem) 0;
+  background: #edf4fd;
+  border-bottom: 1px solid var(--line);
+}
+.directory-intro h1 {
+  margin: 0;
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+.directory-intro p { max-width: 70ch; color: var(--muted); }
+#directory-controls { grid-template-columns: minmax(0, 28rem) auto; justify-content: start; }
+#directory-count { margin-bottom: 0; }
+#directory-count:empty { display: none; }
+.directory-body { padding: 1.6rem 0 3.5rem; }
+.directory-body h2 { margin: 0; font-size: clamp(1.35rem, 3.2vw, 1.85rem); }
+.category-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: .3rem 1rem;
+  margin: .6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.directory-group { margin-top: 2.35rem; }
+.group-heading { display: flex; gap: 1rem; align-items: baseline; justify-content: space-between; }
+.group-heading a { white-space: nowrap; font-size: .9rem; }
+.directory-body [id] { scroll-margin-top: 1rem; }
+.directory-group table { width: 100%; margin-top: .6rem; border-collapse: collapse; table-layout: fixed; }
+.directory-group th, .directory-group td { padding: .6rem .7rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.directory-group thead { background: var(--bg); }
+.directory-group thead th { color: var(--muted); font-size: .9rem; }
+.directory-group tbody tr { border-bottom: 1px solid var(--line); }
+.directory-row small { display: block; font-weight: 400; color: var(--muted); }
+@media (max-width: 540px) {
+  .category-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory-group th, .directory-group td { padding: .5rem .35rem; }
+}
