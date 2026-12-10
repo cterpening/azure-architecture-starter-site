@@ -33,6 +33,18 @@ class StarterLinks(unittest.TestCase):
         page.locator("#coverage").select_option("mapped")
         return page
 
+    def test_full_catalog_and_folder_guide_without_javascript(self):
+        page = self.browser.new_page(java_script_enabled=False)
+        self.addCleanup(page.close)
+        page.goto(SITE)
+        start = page.locator("#starters")
+        catalog = start.get_by_role("link", name="Browse all starters on GitHub")
+        self.assertTrue(catalog.is_visible())
+        self.assertEqual(catalog.get_attribute("href"), "https://github.com/cterpening/AzureArchitecture#current-index")
+        self.assertEqual(start.locator("code").all_text_contents(), ["terraform/", "bicep/"])
+        for folder in ("AVM_Terraform/", "AVM_Bicep/"):
+            self.assertTrue(page.locator("#checks").get_by_text(folder, exact=True).is_visible())
+
     def test_single_starter_in_featured_card_and_filtered_results(self):
         page = self.open_mapping(starters=[{"name": "Hub-spoke topology", "url": README}])
         for card in (page.locator("#hub-spoke-starter"), page.locator("#result-list .result")):
