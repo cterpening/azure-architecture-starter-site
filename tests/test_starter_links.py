@@ -9,6 +9,7 @@ SITE = (Path(__file__).resolve().parents[1] / "index.html").as_uri()
 HUB = "https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke"
 REPO = "https://github.com/cterpening/AzureArchitecture/blob/main"
 README = f"{REPO}/networking/hub-spoke-topology/README.md"
+LEARN = "https://learn.microsoft.com/en-us/azure/architecture"
 
 
 class StarterLinks(unittest.TestCase):
@@ -101,40 +102,79 @@ class StarterLinks(unittest.TestCase):
         worklist = {r["source"]: r for r in page.evaluate("window.ROADMAP_WORKLIST")}
         mapped = {r["source"] for r in page.evaluate("window.STARTER_COVERAGE")}
         browse = {r["url"].rstrip("/") for r in page.evaluate("window.ARCHITECTURES")}
-        self.assertTrue(worklist.keys() <= browse)
         self.assertFalse(worklist.keys() & mapped)
-        for status in ("related_only", "no_matching_starter_found", "guidance"):
+        self.assertTrue(browse <= (worklist.keys() | mapped))
+        page.locator("#coverage").select_option("")
+        self.assertIn(f"of {len(worklist) + len(mapped)} entries", page.locator("#result-count").inner_text())
+        for status in ("awaiting_live_validation", "related_only", "no_matching_starter_found", "guidance", "navigation"):
             page.locator("#coverage").select_option(status)
             expected = {url: row for url, row in worklist.items() if row["status"] == status}
             found = set()
             while True:
-                for card in page.locator("#result-list article").all():
-                    url = card.locator("h3 a").get_attribute("href").rstrip("/")
+                cards = page.locator("#result-list article").evaluate_all("""cards => cards.map(card => ({
+                    url: card.querySelector('h3 a').href,
+                    tag: card.querySelector('.tag').textContent,
+                    nextStep: card.querySelector('.next-step')?.textContent,
+                    runbook: card.querySelector('.runbook-link')?.href,
+                    mapped: card.querySelectorAll('.starter-link').length,
+                    related: Array.from(card.querySelectorAll('.related-link'), a => a.href)
+                }))""")
+                for card in cards:
+                    url = card["url"].rstrip("/")
                     self.assertNotIn(url, found)
                     found.add(url)
                     row = expected[url]
-                    self.assertEqual(card.locator(".starter-link").count(), 0)
-                    self.assertEqual(card.locator(".related-link").evaluate_all("(links) => links.map(a => a.href)"),
-                                     [r["url"] for r in row.get("related", [])])
-                    if status == "guidance":
-                        self.assertEqual(card.locator(".tag").inner_text(), "Guidance only")
-                        self.assertEqual(card.locator(".next-step").count(), 0)
-                    else:
-                        self.assertEqual(card.locator(".next-step").inner_text(), row["nextStep"])
+                    self.assertEqual(card["mapped"], 0, url)
+                    self.assertEqual(card["related"], [r["url"] for r in row.get("related", [])], url)
+                    self.assertEqual(card.get("nextStep"), row.get("nextStep"), url)
+                    self.assertEqual(card.get("runbook"), row.get("runbook"), url)
+                    if status == "awaiting_live_validation":
+                        self.assertEqual(card["tag"], "Awaiting live validation")
+                        self.assertTrue(card["runbook"].startswith(REPO + "/"))
+                    elif status == "guidance":
+                        self.assertEqual(card["tag"], "Guidance only")
                 if page.locator("#next").is_disabled():
                     break
                 page.locator("#next").click()
             self.assertEqual(found, set(expected))
         page.locator("#coverage").select_option("open")
-        count = sum(row["status"] != "guidance" for row in worklist.values())
+        count = sum(row["status"] in ("awaiting_live_validation", "related_only", "no_matching_starter_found")
+                    for row in worklist.values())
         if count:
             self.assertIn(f"of {count} entries", page.locator("#result-count").inner_text())
+
+    def test_pilot_filter_exposes_former_starter_gap_and_table_of_contents_pilot(self):
+        page = self.browser.new_page()
+        self.addCleanup(page.close)
+        page.goto(SITE + "?coverage=awaiting_live_validation#roadmap")
+        coverage = page.locator("#coverage")
+        self.assertEqual(coverage.input_value(), "awaiting_live_validation")
+        browse = {r["url"].rstrip("/") for r in page.evaluate("window.ARCHITECTURES")}
+        netweaver = f"{LEARN}/guide/sap/sap-netweaver"
+        self.assertNotIn(netweaver, browse)
+        examples = (
+            ("ArcGIS", f"{LEARN}/example-scenario/data/esri-arcgis-azure-virtual-desktop",
+             f"{REPO}/compute/azure-virtual-desktop/arcgis/README.md"),
+            ("NetWeaver", netweaver, f"{REPO}/industry/sap-on-azure/netweaver-windows/README.md"),
+        )
+        for query, source, runbook in examples:
+            with self.subTest(query=query):
+                page.locator("#query").fill(query)
+                coverage.select_option("awaiting_live_validation")
+                card = page.locator("#result-list article").filter(has=page.locator(f'h3 a[href="{source}"]'))
+                self.assertEqual(card.locator(".runbook-link").get_attribute("href"), runbook)
+                self.assertEqual(card.locator(".tag").inner_text(), "Awaiting live validation")
+                coverage.select_option("no_matching_starter_found")
+                self.assertEqual(card.count(), 0)
 
     def test_missing_malformed_or_stale_worklist_keeps_reviewed_mapping(self):
         for payload in ("", "window.ROADMAP_WORKLIST = {}", "window.ROADMAP_WORKLIST = " + json.dumps([
             None, {"source": HUB, "status": "no_matching_starter_found", "nextStep": "Stale review"},
             {"source": HUB + "-outside-browse", "status": "related_only", "nextStep": "Unlisted",
              "related": [{"name": "invalid", "url": "https://example.com"}]},
+            {"source": HUB + "-invalid-pilot", "title": "Untrusted pilot", "status": "awaiting_live_validation",
+             "nextStep": "Unavailable", "related": [{"name": "Hub-spoke topology", "url": README}],
+             "runbook": "https://example.com/untrusted.md"},
         ])):
             with self.subTest(payload=payload):
                 page = self.browser.new_page()
@@ -146,6 +186,8 @@ class StarterLinks(unittest.TestCase):
                     self.assertTrue(page.locator(f'#result-list a[href="{HUB}"]').is_visible())
                     page.locator("#coverage").select_option("open")
                     self.assertEqual(page.locator("#result-list article").count(), 0)
+                    page.locator("#query").fill("Untrusted pilot")
+                    self.assertEqual(page.locator('a[href="https://example.com/untrusted.md"]').count(), 0)
                 finally:
                     page.close()
 
